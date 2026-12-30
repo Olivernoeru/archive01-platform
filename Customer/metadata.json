@@ -1,0 +1,6 @@
+{
+  "name": "ARCHIVE / 01",
+  "description": "Curated vintage garments, archival silhouettes, and selected one-of-one preloved pieces. Restored, verified, and cataloged for the contemporary wardrobe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

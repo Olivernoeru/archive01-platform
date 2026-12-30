@@ -1,0 +1,6 @@
+{
+  "name": "ARCHIVE / 01 — Admin",
+  "description": "Obsidian editorial admin panel for managing ARCHIVE / 01 products, variants, and categories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
