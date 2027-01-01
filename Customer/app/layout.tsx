@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: 'ARCHIVE / 01 — Curated Preloved Garments',
   description:
     'Curated vintage garments, archival silhouettes, and selected one-of-one preloved pieces. Restored, verified, and cataloged for the contemporary wardrobe.',
+  icons: {
+    icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
+  },
   openGraph: {
     title: 'ARCHIVE / 01 — Curated Preloved Garments',
     description:

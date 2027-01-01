@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 96" width="640" height="96" fill="none" aria-label="ARCHIVE / 01 Primary Wordmark">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Playfair:wght@500&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap');
+    </style>
+  </defs>
+  <text x="58" y="64" fill="#0D0D0D" font-family="Playfair, Georgia, serif" font-size="58" font-weight="500" letter-spacing="11">ARCHIVE</text>
+  <line x1="436" y1="74" x2="464" y2="16" stroke="#0D0D0D" stroke-width="2.2" stroke-linecap="square" />
+  <text x="484" y="62" fill="#0D0D0D" font-family="'Spline Sans Mono', monospace" font-size="40" font-weight="500" letter-spacing="4">01</text>
+  <line x1="484" y1="72" x2="548" y2="72" stroke="#0D0D0D" stroke-width="1.5" />
+</svg>

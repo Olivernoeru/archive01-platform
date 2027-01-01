@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { BrandWordmark } from '@/components/brand-wordmark';
 
 const HEADER_LINKS = [
   { href: '/', label: 'Home' },
@@ -15,12 +16,13 @@ export function SiteHeader() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-surface/85 backdrop-blur-xl border-b border-surface-container-highest/60">
-      <div className="h-16 max-w-[1440px] mx-auto px-4 md:px-8 lg:px-12 flex items-center justify-between gap-8">
+      <div className="h-16 max-w-[1440px] mx-auto px-4 md:px-8 lg:px-12 flex items-center justify-between gap-4 md:gap-8">
         <Link
           href="/"
-          className="font-display text-[18px] leading-6 font-semibold uppercase tracking-tight text-primary whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          aria-label="ARCHIVE / 01 — Home"
+          className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          ARCHIVE / 01
+          <BrandWordmark className="block w-[156px] sm:w-[176px] md:w-[188px] h-auto" />
         </Link>
 
         <nav

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256" fill="none" aria-label="ARCHIVE / 01 Square Favicon">
+  <rect width="64" height="64" fill="#0D0D0D" />
+  <path d="M10 52 L25 12 L40 52" stroke="#FAF9F6" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter" />
+  <line x1="16" y1="38" x2="29" y2="38" stroke="#FAF9F6" stroke-width="3.5" />
+  <rect x="43" y="29" width="8.5" height="21" rx="4.25" stroke="#FAF9F6" stroke-width="3.2" />
+  <line x1="56.5" y1="27.5" x2="56.5" y2="51.5" stroke="#FAF9F6" stroke-width="3.5" stroke-linecap="square" />
+</svg>

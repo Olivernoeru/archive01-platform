@@ -71,6 +71,9 @@ pdp.html
 Admin/design/
 Customer/design/
 
+# Brand identity assets (aset desain Stitch, tidak di-push)
+Brand-Identity-Reference/
+
 # TiDB TLS certificates and private keys
 *.pem
 *.crt
