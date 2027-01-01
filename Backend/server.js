@@ -15,19 +15,24 @@ const PORT = process.env.PORT || 4000;
 const JWT_SECRET = process.env.JWT_SECRET;
 const WHATSAPP_NUMBER = process.env.WHATSAPP_NUMBER;
 
+const cloudinary = require('cloudinary').v2;
+const streamifier = require('streamifier');
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
 const UPLOAD_DIR = path.join(__dirname, 'uploads');
 
-if (!fs.existsSync(UPLOAD_DIR)) {
+// Buat folder uploads hanya di lingkungan non-Vercel (filesystem writable).
+// Di Vercel filesystem read-only; foto produk baru memakai Cloudinary.
+if (!process.env.VERCEL && !fs.existsSync(UPLOAD_DIR)) {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 }
 
-const storage = multer.diskStorage({
-  destination: UPLOAD_DIR,
-  filename: (req, file, cb) => {
-    const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, unique + path.extname(file.originalname).toLowerCase());
-  },
-});
+const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
@@ -45,6 +50,19 @@ const upload = multer({
     }
   },
 });
+
+async function uploadToCloudinary(buffer, originalName) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { resource_type: 'image', folder: 'archive01/products' },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result.secure_url);
+      }
+    );
+    streamifier.createReadStream(buffer).pipe(stream);
+  });
+}
 
 const corsOrigin = (process.env.CORS_ORIGIN || 'http://localhost:3000,http://localhost:3001,http://localhost:5173')
   .split(',')
@@ -68,6 +86,37 @@ function adminStatusToDb(status) {
 
 function generateSlug(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '').replace(/^-+/, '');
+}
+
+function validateHarga(value) {
+  if (value === undefined || value === null || value === '' || typeof value === 'boolean') {
+    return { valid: false, message: 'Harga harus berupa angka yang valid' };
+  }
+  const num = Number(value);
+  if (!Number.isFinite(num)) {
+    return { valid: false, message: 'Harga harus berupa angka yang valid' };
+  }
+  if (num <= 0) {
+    return { valid: false, message: 'Harga harus lebih besar dari 0' };
+  }
+  return { valid: true, value: num };
+}
+
+function validateStok(value) {
+  if (value === undefined || value === null || value === '' || typeof value === 'boolean') {
+    return { valid: false, message: 'Stok harus berupa angka yang valid' };
+  }
+  const num = Number(value);
+  if (!Number.isFinite(num)) {
+    return { valid: false, message: 'Stok harus berupa angka yang valid' };
+  }
+  if (!Number.isInteger(num)) {
+    return { valid: false, message: 'Stok harus berupa bilangan bulat' };
+  }
+  if (num < 0) {
+    return { valid: false, message: 'Stok tidak boleh negatif' };
+  }
+  return { valid: true, value: num };
 }
 
 // ==================== AUTH ====================
@@ -272,7 +321,10 @@ app.delete('/api/categories/:id', authenticateToken, async (req, res) => {
 
 // ==================== UPLOAD STATIC ====================
 
-app.use('/uploads', express.static(UPLOAD_DIR));
+// Sajikan foto lama dari folder lokal hanya jika folder memang tersedia.
+if (fs.existsSync(UPLOAD_DIR)) {
+  app.use('/uploads', express.static(UPLOAD_DIR));
+}
 
 // ==================== PRODUCTS ====================
 
@@ -428,8 +480,24 @@ app.post('/api/products', authenticateToken, upload.single('foto'), async (req, 
       });
     }
 
-    const fotoPath = '/uploads/' + req.file.filename;
+    const fotoPath = await uploadToCloudinary(req.file.buffer, req.file.originalname);
     const dbStatus = adminStatusToDb(status);
+
+    const hargaValid = validateHarga(harga);
+    if (!hargaValid.valid) {
+      return res.status(400).json({
+        success: false,
+        message: hargaValid.message,
+      });
+    }
+
+    const stokValid = validateStok(stok);
+    if (!stokValid.valid) {
+      return res.status(400).json({
+        success: false,
+        message: stokValid.message,
+      });
+    }
 
     const [result] = await pool.query(
       `INSERT INTO product
@@ -444,8 +512,8 @@ app.post('/api/products', authenticateToken, upload.single('foto'), async (req, 
         fotoPath,
         ukuran || null,
         warna || null,
-        Number(harga) || 0,
-        Number(stok) || 0,
+        hargaValid.value,
+        stokValid.value,
         dbStatus,
       ]
     );
@@ -510,8 +578,32 @@ app.put('/api/products/:id', authenticateToken, upload.single('foto'), async (re
       : existing.status;
 
     const fotoPath = req.file
-      ? '/uploads/' + req.file.filename
+      ? await uploadToCloudinary(req.file.buffer, req.file.originalname)
       : existing.foto;
+
+    let hargaFinal = existing.harga;
+    if (harga !== undefined) {
+      const hargaValid = validateHarga(harga);
+      if (!hargaValid.valid) {
+        return res.status(400).json({
+          success: false,
+          message: hargaValid.message,
+        });
+      }
+      hargaFinal = hargaValid.value;
+    }
+
+    let stokFinal = existing.stok;
+    if (stok !== undefined) {
+      const stokValid = validateStok(stok);
+      if (!stokValid.valid) {
+        return res.status(400).json({
+          success: false,
+          message: stokValid.message,
+        });
+      }
+      stokFinal = stokValid.value;
+    }
 
     await pool.query(
       `UPDATE product SET
@@ -539,8 +631,8 @@ app.put('/api/products/:id', authenticateToken, upload.single('foto'), async (re
         fotoPath,
         ukuran !== undefined ? (ukuran || null) : existing.ukuran,
         warna !== undefined ? (warna || null) : existing.warna,
-        harga !== undefined ? (Number(harga) || 0) : existing.harga,
-        stok !== undefined ? (Number(stok) || 0) : existing.stok,
+        hargaFinal,
+        stokFinal,
         mergedStatus,
         id,
       ]

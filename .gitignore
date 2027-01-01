@@ -71,3 +71,12 @@ pdp.html
 Admin/design/
 Customer/design/
 
+# TiDB TLS certificates and private keys
+*.pem
+*.crt
+*.cer
+*.key
+Backend/certs/
+
+# TiDB environment file (jangan commit)
+.env.tidb
